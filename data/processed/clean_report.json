@@ -1,0 +1,17 @@
+{
+  "raw_rows": 4530,
+  "dropped_too_short": 1237,
+  "dropped_duplicates": 411,
+  "dropped_spam": 0,
+  "dropped_off_topic_prefilter": 401,
+  "final_rows": 2481,
+  "by_source": {
+    "play_store": 1199,
+    "youtube": 1168,
+    "Trustpilot": 51,
+    "Consumer Complaints": 28,
+    "Reddit": 24,
+    "Apple App Store": 10,
+    "Partner Feedback": 1
+  }
+}

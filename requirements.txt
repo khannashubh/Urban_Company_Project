@@ -1,0 +1,12 @@
+pandas
+numpy
+scipy
+scikit-learn
+pyyaml
+python-dotenv
+openpyxl
+tqdm
+requests
+google-play-scraper
+google-api-python-client
+streamlit

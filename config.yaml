@@ -1,0 +1,102 @@
+paths:
+  data_dir: data
+  output_dir: outputs
+
+model: opencode/big-pickle        # only used when coding.provider is "opencode"
+coding:
+  provider: freemodel             # FreeModel API; key is read from .env
+  workers: 3                      # FreeModel free plan allows 3 parallel requests
+  batch_size: 20
+  timeout: 300                    # per-request read timeout (seconds)
+  freemodel:
+    base_url: https://freemodel.in/v1
+    model: gpt-6-luna             # free-plan default
+    fallback_models:              # tried automatically if a model is overloaded/unavailable
+      - deepseek-v4.1-flash-1017
+      - glm-5.3-flash
+      - grok-4.7
+      - claude-haiku-5.5
+  mistral:                        # fallback provider; key read from .env (MISTRAL_API_KEY / Misral_API_Key)
+    base_url: https://api.mistral.ai/v1
+    model: mistral-large-latest
+    fallback_models:
+      - mistral-small-latest
+  groq:                           # fallback provider; key read from .env (GROQ_API_KEY / Groq_API_Key)
+    base_url: https://api.groq.com/openai/v1
+    model: openai/gpt-oss-120b
+    fallback_models:
+      - openai/gpt-oss-20b
+      - qwen/qwen3.8-27b
+
+sources:
+  play_store:
+    enabled: true
+    apps:
+      - app_id: com.urbanclap.urbanclap      # VERIFY on the Play Store URL
+        country: in
+        langs: [en, hi]
+        per_star: 300                         # per star per language -> stratified sample
+  app_store:
+    enabled: true
+    app_id: "1032480595"                      # Urban Company (US App Store): https://apps.apple.com/us/app/urban-company-home-services/id1032480595
+    country: us
+    pages: 10
+  youtube:                                    # needs YOUTUBE_API_KEY in .env
+    enabled: true
+    queries:
+      - urban company review
+      - urban company deep cleaning experience
+      - urban company ac service review
+      - urban company salon at home review
+      - home cleaning service India vlog
+      - urban company vs local service
+    videos_per_query: 8
+    comments_per_video: 150
+  trustpilot:                                 # Export/copy public reviews yourself (respect site terms)
+    enabled: true
+    dir: data/manual_import/trustpilot
+  consumer_complaints:                        # Consumer complaint forums (e.g. ConsumerComplaints.in) - manual CSV
+    enabled: true
+    dir: data/manual_import/consumer_complaints
+  manual_import:                              # Any other public source you export yourself (X, Quora, blogs...)
+    enabled: true
+    dir: data/manual_import
+    recursive: false                          # avoids double-counting files in trustpilot/consumer_complaints folders
+
+clean:
+  min_words: 4
+
+analysis:
+  min_cell: 5                    # suppress segment cells with fewer authors
+  unmet_clusters: 8
+  tiers:
+    high_min_authors: 30
+    high_min_sources: 3
+    medium_min_authors: 10
+  confidence_factor: {High: 1.0, Medium: 0.6, Low: 0.3}
+  # ---- ASSUMPTIONS for opportunity sizing: replace with internal data / PM judgement ----
+  baseline_repeat_rate: 0.30     # PLACEHOLDER - use Urban Company's real 90-day repeat rate
+  observed_to_population_discount: 0.5   # shrink because public posts are not a population sample
+  lift_scenarios: {low: 0.05, base: 0.10, high: 0.20}   # share of addressable non-returners won back
+  default_addressability: 0.5
+  addressability:                # share of the theme a customer-side change could plausibly address
+    price_perceived_higher: 0.0  # pricing is out of scope
+    no_new_need_yet: 0.3
+    forgot_uc_or_no_prompt: 0.7
+    unaware_other_categories: 0.7
+    wanted_same_pro_unavailable: 0.6
+    pro_direct_contact_offapp: 0.4
+    local_provider_default: 0.4
+    quality_or_redo_hassle: 0.4
+    support_or_refund_experience: 0.5
+    booking_friction_or_slots: 0.5
+    trust_or_safety_concern: 0.4
+    app_ux_or_bug: 0.6
+    moved_or_context_change: 0.1
+  effort:                        # 1 low .. 3 high (product + eng + ops)
+    forgot_uc_or_no_prompt: 1
+    unaware_other_categories: 1
+    wanted_same_pro_unavailable: 2
+    booking_friction_or_slots: 2
+    support_or_refund_experience: 3
+    quality_or_redo_hassle: 3

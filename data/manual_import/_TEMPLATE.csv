@@ -1,0 +1,4 @@
+source,source_detail,author,date,rating,title,text,parent_context,url
+trustpilot,urbancompany,anon-1,2026-03-14,2,Never again,"Booked AC service once. Technician was fine but I never booked again, now I call my local guy.",,https://example.com
+complaint_forum,consumer-complaints,anon-2,2026-02-02,,Refund delay,"Support kept asking for photos for a week.",,https://example.com
+twitter,search:urban company,anon-3,2026-04-01,,,"Forgot UC even exists until a friend mentioned it",,https://example.com

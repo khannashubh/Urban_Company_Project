@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Follow-up Assistant</title>
+<style>
+  :root { --ink:#0F172A; --muted:#64748B; --navy:#1E2761; --navy2:#2E3A8C; --coral:#F96167; --line:#E2E8F0; --bg:#F1F5F9; --ring:rgba(249,97,103,.22); }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; min-height:100vh; color:var(--ink);
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    background:
+      radial-gradient(1100px 560px at 100% -12%, #E0E7FF 0%, transparent 55%),
+      radial-gradient(900px 480px at -12% 8%, #FFE4E6 0%, transparent 52%),
+      var(--bg);
+  }
+  main { max-width: 780px; margin: 48px auto; padding: 0 20px; }
+  .eyebrow { display:inline-flex; align-items:center; gap:8px; font-size:11.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--navy); background:#EEF2FF; border:1px solid #E0E7FF; padding:6px 12px; border-radius:999px; margin-bottom:16px; }
+  .eyebrow::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--coral); box-shadow:0 0 0 4px rgba(249,97,103,.18); }
+  h1 { color:var(--navy); font-size:30px; line-height:1.18; letter-spacing:-.02em; margin:0 0 8px; }
+  p.lead { color:var(--muted); margin:0 0 26px; font-size:15.5px; line-height:1.55; max-width:62ch; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:26px; margin-bottom:18px; box-shadow:0 18px 40px -24px rgba(30,39,97,.35); }
+  .step { font-size:12.5px; font-weight:600; color:var(--muted); margin:0; letter-spacing:.02em; }
+  label { display:block; font-weight:600; color:var(--navy); margin:16px 0 7px; font-size:13.5px; }
+  input, select, textarea { width:100%; padding:12px 13px; border:1px solid #CBD5E1; border-radius:11px; font:inherit; font-size:14.5px; color:var(--ink); background:#fff; transition:border-color .15s, box-shadow .15s, background .15s; }
+  input:hover, select:hover, textarea:hover { border-color:#94A3B8; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--coral); box-shadow:0 0 0 4px var(--ring); background:#FFFDFD; }
+  textarea { min-height:92px; resize:vertical; }
+  button { margin-top:22px; width:100%; background:linear-gradient(135deg,var(--navy),var(--navy2)); color:#fff; border:0; border-radius:12px; padding:14px 22px; font:inherit; font-size:15px; font-weight:700; letter-spacing:.01em; cursor:pointer; box-shadow:0 14px 26px -12px rgba(30,39,97,.6); transition:transform .12s, box-shadow .12s, opacity .12s; }
+  button:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 18px 30px -12px rgba(30,39,97,.7); }
+  button:active:not(:disabled) { transform:translateY(0); }
+  button:disabled { opacity:.55; cursor:default; box-shadow:none; }
+  .note { background:var(--bg); border-radius:8px; padding:14px; font-size:14px; line-height:1.5; white-space:pre-wrap; }
+  .disclaimer { font-size:12px; color:var(--muted); margin-top:22px; line-height:1.55; text-align:center; }
+</style>
+</head>
+<body>
+<main>
+  <span class="eyebrow">AI-native MVP</span>
+  <h1>Job Follow-up Assistant</h1>
+  <p class="lead">Describe your last home-service job. On the next page you'll get a checklist, a draft message you can send yourself, and a simple plan for next time. Nothing is sent or booked for you.</p>
+
+  <div class="card">
+    <p class="step">Step 1 of 2 &middot; Tell us about the job</p>
+    <label for="service">Service</label>
+    <select id="service">
+      <option>Deep home cleaning</option>
+      <option>Bathroom and kitchen cleaning</option>
+      <option>AC repair</option>
+      <option>Appliance repair</option>
+      <option>Water purifier service</option>
+      <option>Electrician</option>
+      <option>Plumber</option>
+      <option>Other</option>
+    </select>
+
+    <label for="date">Date of the job</label>
+    <input id="date" type="date">
+
+    <label for="what_happened">What happened? (what matched, what didn't)</label>
+    <textarea id="what_happened" placeholder="e.g. Booked deep cleaning for 3 BHK. Team arrived without the equipment listed in the app, so the bathrooms were not done."></textarea>
+
+    <label for="what_you_want_choice">What do you want now?</label>
+    <select id="what_you_want_choice">
+      <option value="">Choose what would resolve this</option>
+      <option>A redo of the affected areas at no extra cost</option>
+      <option>A partial or full refund</option>
+      <option>A warranty/redo visit at a time that suits me</option>
+      <option>A touch-up of the specific gap only</option>
+      <option>A written timeline and confirmation</option>
+      <option>To speak to a senior support person</option>
+      <option>Guidance only - I am deciding whether to come back</option>
+      <option>Set reminder for my next service</option>
+      <option>Something else</option>
+    </select>
+
+    <label for="what_you_want">Anything specific? (optional)</label>
+    <textarea id="what_you_want" placeholder="e.g. Redo the two bathrooms this weekend, and confirm in writing before the visit."></textarea>
+
+    <div id="reminder_block" style="display:none">
+      <label for="reminder_when">Schedule reminder</label>
+      <select id="reminder_when">
+        <option value="">Select when to remind me</option>
+        <option>in 1 month</option>
+        <option>in 3 months</option>
+        <option>in 6 months</option>
+        <option>in 1 year</option>
+        <option>every 3 months</option>
+        <option>every 6 months</option>
+      </select>
+      <p class="note" id="reminder_msg" style="display:none"></p>
+    </div>
+
+    <label for="prefer_same_pro">Would you want the same professional next time, if the work was good?</label>
+    <select id="prefer_same_pro">
+      <option value="">Not sure</option>
+      <option value="yes">Yes</option>
+      <option value="no">No</option>
+    </select>
+
+    <button id="go">Build my follow-up</button>
+  </div>
+
+  <p class="disclaimer">This tool does not contact Urban Company or any professional, book services, or access your account. It works only from what you type here. Check the draft before you send it.</p>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const todayStr = () => {
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 10);
+  };
+  $('date').max = todayStr();
+
+  const reminderChoice = 'Set reminder for my next service';
+  const checklistTitles = {
+    'A redo of the affected areas at no extra cost': 'Redo checklist',
+    'A partial or full refund': 'Refund checklist',
+    'A warranty/redo visit at a time that suits me': 'Warranty visit checklist',
+    'A touch-up of the specific gap only': 'Touch-up checklist',
+    'A written timeline and confirmation': 'Timeline checklist',
+    'To speak to a senior support person': 'Escalation checklist',
+    'Guidance only - I am deciding whether to come back': 'Decision checklist',
+    'Set reminder for my next service': 'Reminder plan',
+    'Something else': 'Checklist'
+  };
+  const updateReminder = () => {
+    const on = $('what_you_want_choice').value === reminderChoice;
+    $('reminder_block').style.display = on ? 'block' : 'none';
+    if (!on) {
+      $('reminder_when').value = '';
+      $('reminder_msg').style.display = 'none';
+    }
+  };
+  const updateReminderMsg = () => {
+    const when = $('reminder_when').value;
+    if (when) {
+      $('reminder_msg').textContent = `We will give you a reminder for your next service ${when}.`;
+      $('reminder_msg').style.display = 'block';
+    } else {
+      $('reminder_msg').style.display = 'none';
+    }
+  };
+  $('what_you_want_choice').addEventListener('change', updateReminder);
+  $('reminder_when').addEventListener('change', updateReminderMsg);
+  updateReminder();
+
+  $('go').addEventListener('click', async () => {
+    const payload = {
+      service: $('service').value,
+      date: $('date').value,
+      what_happened: $('what_happened').value.trim(),
+      what_you_want_choice: $('what_you_want_choice').value,
+      what_you_want: $('what_you_want').value.trim(),
+      reminder_when: $('reminder_when').value,
+      prefer_same_pro: $('prefer_same_pro').value
+    };
+    if (!payload.what_happened) { alert('Please describe what happened.'); return; }
+    if (payload.what_you_want_choice === reminderChoice && !payload.reminder_when) {
+      alert('Please choose when you would like the reminder.');
+      $('reminder_when').focus();
+      return;
+    }
+    if (payload.date && payload.date > todayStr()) {
+      alert('The job date cannot be in the future. Please choose today or an earlier date.');
+      $('date').focus();
+      return;
+    }
+    $('go').disabled = true; $('go').textContent = 'Working...';
+    try {
+      const r = await fetch('/api/plan', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      if (!r.ok) {
+        const e = await r.json().catch(() => ({}));
+        alert(e.error || 'Could not build the plan.');
+        return;
+      }
+      const d = await r.json();
+      const title = checklistTitles[payload.what_you_want_choice] || 'Checklist';
+      sessionStorage.setItem('ucPlan', JSON.stringify({ payload, data: d, title }));
+      window.location.href = '/result.html';
+    } catch (e) {
+      alert('Could not reach the local server. Is server.py running?');
+    } finally {
+      $('go').disabled = false; $('go').textContent = 'Build my follow-up';
+    }
+  });
+</script>
+</body>
+</html>
